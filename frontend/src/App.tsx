@@ -1,11 +1,23 @@
 import React, { useState } from "react";
 import Sidebar from "./components/Sidebar";
 import HistoryPage from "./pages/HistoryPage";
+import CategoriesPage from "./pages/CategoriesPage";
 import { COLORS } from "./constants/colors";
 
 function App() {
-  const [currentPage, setCurrentPage] = useState("history");
+  const getInitialPage = () => {
+    const path = window.location.pathname;
+    if (path === "/categories") return "categories";
+    return "history";
+  };
+
+  const [currentPage, setCurrentPage] = useState(getInitialPage);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+
+  const handleNavigate = (page: string) => {
+    setCurrentPage(page);
+    window.history.pushState({}, "", `/${page === "history" ? "" : page}`);
+  };
 
   const appStyle: React.CSSProperties = {
     display: "flex",
@@ -19,20 +31,17 @@ function App() {
     transition: "margin-left 0.3s ease",
   };
 
-  const handleToggleSidebar = () => {
-    setIsSidebarCollapsed(!isSidebarCollapsed);
-  };
-
   return (
     <div style={appStyle}>
       <Sidebar
         currentPage={currentPage}
-        onNavigate={setCurrentPage}
+        onNavigate={handleNavigate}
         isCollapsed={isSidebarCollapsed}
-        onToggleCollapse={handleToggleSidebar}
+        onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
       />
       <main style={mainStyle}>
         {currentPage === "history" && <HistoryPage />}
+        {currentPage === "categories" && <CategoriesPage />}
       </main>
     </div>
   );
